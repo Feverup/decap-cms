@@ -9,6 +9,7 @@ import {
   localForage,
   basename,
   readFileMetadata,
+  readFile,
   CMS_BRANCH_PREFIX,
   generateContentKey,
   DEFAULT_PR_BODY,
@@ -664,7 +665,8 @@ export default class API {
     if (!sha) {
       sha = await this.getFileSha(path, { repoURL, branch });
     }
-    const content = await this.fetchBlobContent({ sha: sha as string, repoURL, parseText });
+    const fetchContent = () => this.fetchBlobContent({ sha: sha as string, repoURL, parseText });
+    const content = await readFile(sha, fetchContent, localForage, parseText);
     return content;
   }
 

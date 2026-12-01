@@ -67,3 +67,15 @@ describe('Api', () => {
     });
   });
 });
+
+describe('readFile', () => {
+  it('should still return fetched content when the cache is unavailable', async () => {
+    const brokenStore = {
+      getItem: () => Promise.reject(new Error('IndexedDB unavailable')),
+      setItem: () => Promise.reject(new Error('QuotaExceededError')),
+    };
+    await expect(api.readFile('sha', async () => 'content', brokenStore, true)).resolves.toBe(
+      'content',
+    );
+  });
+});
