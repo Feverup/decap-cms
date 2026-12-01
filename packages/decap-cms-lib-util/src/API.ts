@@ -264,14 +264,15 @@ export async function readFile(
   isText: boolean,
 ) {
   const key = id ? (isText ? `gh.${id}` : `gh.${id}.blob`) : null;
-  const cached = key ? await localForage.getItem<string | Blob>(key) : null;
+  // the cache is best-effort: a full or unavailable IndexedDB must not fail the read
+  const cached = key ? await localForage.getItem<string | Blob>(key).catch(() => null) : null;
   if (cached) {
     return cached;
   }
 
   const content = await fetchContent();
   if (key) {
-    await localForage.setItem(key, content);
+    await localForage.setItem(key, content).catch(() => undefined);
   }
   return content;
 }
