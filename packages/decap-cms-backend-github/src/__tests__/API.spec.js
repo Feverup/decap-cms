@@ -2,6 +2,18 @@ import { Base64 } from 'js-base64';
 
 import API from '../API';
 
+jest.mock('decap-cms-lib-util', () => {
+  const actual = jest.requireActual('decap-cms-lib-util');
+  const store = new Map();
+  return {
+    ...actual,
+    localForage: {
+      getItem: jest.fn(async key => (store.has(key) ? store.get(key) : null)),
+      setItem: jest.fn(async (key, value) => store.set(key, value)),
+    },
+  };
+});
+
 global.fetch = jest.fn().mockRejectedValue(new Error('should not call fetch inside tests'));
 
 describe('github API', () => {
@@ -720,6 +732,18 @@ describe('github API', () => {
         { name: 'author' },
         { name: 'committer' },
       );
+    });
+  });
+
+  describe('readFile', () => {
+    it('should cache blob content by sha and not re-request it', async () => {
+      const api = new API({ branch: 'master', repo: 'owner/repo' });
+      const blob = jest.fn(() => ({ content: Base64.encode('hello') }));
+      mockAPI(api, { '/repos/owner/repo/git/blobs/sha-cache-test': blob });
+
+      await expect(api.readFile('a.md', 'sha-cache-test')).resolves.toBe('hello');
+      await expect(api.readFile('a.md', 'sha-cache-test')).resolves.toBe('hello');
+      expect(blob).toHaveBeenCalledTimes(1);
     });
   });
 
