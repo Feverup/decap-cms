@@ -8,8 +8,8 @@ jest.mock('decap-cms-lib-util', () => {
   return {
     ...actual,
     localForage: {
-      getItem: jest.fn(async key => (store.has(key) ? store.get(key) : null)),
-      setItem: jest.fn(async (key, value) => store.set(key, value)),
+      getItem: async key => (store.has(key) ? store.get(key) : null),
+      setItem: async (key, value) => store.set(key, value),
     },
   };
 });
